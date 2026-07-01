@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>可使用的图文 RAG 知识库智能体</title>
+  <style>
+    :root {
+      --bg: #eef3f8;
+      --panel: #ffffff;
+      --ink: #1f2937;
+      --muted: #667085;
+      --line: #d7e0ea;
+      --blue: #245c9c;
+      --green: #247a5b;
+      --amber: #a86105;
+      --red: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    main {
+      width: min(1220px, calc(100% - 28px));
+      margin: 22px auto 32px;
+    }
+    header, section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(21, 35, 50, .08);
+    }
+    header {
+      padding: 24px 26px;
+      margin-bottom: 16px;
+      border-left: 8px solid var(--green);
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(28px, 4vw, 42px); margin-bottom: 8px; letter-spacing: 0; }
+    h2 { font-size: 21px; margin-bottom: 14px; }
+    h3 { font-size: 16px; margin-bottom: 6px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .tag {
+      border: 1px solid #b8d7c8;
+      background: #eefaf4;
+      color: #155d43;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 13px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .stack { display: grid; gap: 16px; }
+    section { padding: 18px; }
+    label { display: block; font-weight: 700; margin: 12px 0 6px; }
+    input[type="file"], textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font: inherit;
+      background: #fbfdff;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font: inherit;
+      font-weight: 700;
+      color: white;
+      background: var(--blue);
+      cursor: pointer;
+    }
+    button.secondary { background: var(--green); }
+    button.ghost {
+      color: var(--blue);
+      background: #eaf2ff;
+      border: 1px solid #c8d7e8;
+    }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+    .hint { color: var(--muted); font-size: 13px; }
+    .status {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #f8fbff;
+    }
+    .metric strong { display: block; font-size: 26px; color: var(--green); }
+    .source, .hit, .message {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfdff;
+      margin-top: 10px;
+    }
+    .hit { border-left: 6px solid var(--amber); background: #fffaf2; }
+    .message.user { border-left: 6px solid var(--blue); }
+    .message.answer { border-left: 6px solid var(--green); background: #f7fffb; }
+    .citation {
+      display: inline-block;
+      border-radius: 5px;
+      padding: 0 6px;
+      background: #e8f1ff;
+      color: #174e88;
+      font-weight: 700;
+    }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .preview {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      background: #fbfdff;
+      overflow: hidden;
+      min-height: 110px;
+      font-size: 12px;
+    }
+    .preview img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .empty {
+      color: var(--muted);
+      border: 1px dashed #b9c5d4;
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfdff;
+    }
+    ol { padding-left: 22px; margin-bottom: 0; }
+    @media (max-width: 920px) {
+      .layout, .status { grid-template-columns: 1fr; }
+      main { width: min(100% - 18px, 1220px); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>可使用的图文 RAG 知识库智能体</h1>
+      <p>这是一个本地可运行的 RAG 智能体：上传文本资料和图片资料说明后，点击“构建知识库”，再输入问题，智能体会检索命中片段并带引用回答。</p>
+      <div class="tags">
+        <span class="tag">真实可操作</span>
+        <span class="tag">本地离线运行</span>
+        <span class="tag">文本 + 图片资料</span>
+        <span class="tag">RAG 检索引用</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="stack">
+        <section>
+          <h2>1. 导入知识库资料</h2>
+          <label for="textFiles">上传文本资料</label>
+          <input id="textFiles" type="file" multiple accept=".txt,.md,.csv,.json,.html,.htm,text/*">
+          <p class="hint">支持 TXT、MD、CSV、JSON、HTML 等文本文件。PDF 请先复制文字到 TXT 再上传。</p>
+
+          <label for="imageFiles">上传图片资料</label>
+          <input id="imageFiles" type="file" multiple accept="image/*">
+          <p class="hint">浏览器离线版不调用外部 OCR 服务。请在下面填写图片中的关键文字或流程说明，智能体会把图片说明作为图像知识入库。</p>
+
+          <label for="imageNotes">图片 OCR/视觉说明</label>
+          <textarea id="imageNotes">RAG参考设计.PNG：图中包含用户问题、检索器、知识库、生成器、引用输出。流程为先检索知识库，再让大模型基于命中片段生成答案并标注来源。
+数据处理与分析参考设计.PNG：图中包含数据读取、清洗、统计分析、可视化图表、建议输出等节点。</textarea>
+
+          <div class="row">
+            <button class="ghost" id="loadSample">加载示例资料</button>
+            <button class="secondary" id="buildIndex">构建知识库</button>
+            <button class="ghost" id="clearAll">清空</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>图片预览</h2>
+          <div id="imagePreview" class="empty">还没有上传图片。上传后会在这里显示预览，并把文件名和图片说明加入检索库。</div>
+        </section>
+
+        <section>
+          <h2>智能体规则</h2>
+          <ol>
+            <li>回答前必须检索知识库。</li>
+            <li>答案必须带来源引用，例如 [1]、[2]。</li>
+            <li>找不到依据时说明“知识库中没有明确资料”。</li>
+            <li>图片资料以文件名和视觉说明参与检索。</li>
+          </ol>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section>
+          <h2>2. 知识库状态</h2>
+          <div class="status">
+            <div class="metric">资料数<strong id="docCount">0</strong></div>
+            <div class="metric">检索片段<strong id="chunkCount">0</strong></div>
+            <div class="metric">图片资料<strong id="imageCount">0</strong></div>
+          </div>
+          <div id="sourceList" class="empty" style="margin-top: 12px;">尚未构建知识库。</div>
+        </section>
+
+        <section>
+          <h2>3. 向智能体提问</h2>
+          <label for="question">问题</label>
+          <input id="question" type="text" value="什么是 RAG？它为什么要引用来源？图片流程图里有哪些步骤？">
+          <div class="row">
+            <button id="askAgent">检索并回答</button>
+            <span class="hint">先构建知识库，再提问。</span>
+          </div>
+        </section>
+
+        <section>
+          <h2>知识库调用与命中片段</h2>
+          <div id="hits" class="empty">暂无检索结果。</div>
+        </section>
+
+        <section>
+          <h2>智能体回答</h2>
+          <div id="answer" class="empty">问题回答会显示在这里。</div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const state = {
+      docs: [],
+      chunks: [],
+      images: []
+    };
+
+    const sampleDocs = [
+      {
+        name: "图文资料.pdf 摘录.txt",
+        type: "text",
+        text: "RAG（检索增强生成）是一种让大模型先检索外部知识库，再基于命中资料生成答案的方法。它可以提高回答准确性和时效性，因为回答不只依赖模型训练记忆，而是结合最新或指定资料。RAG 知识库通常包含资料导入、文本切分、向量化、检索召回、重排序、答案生成和引用标注。"
+      },
+      {
+        name: "RAG知识库调用智能体提示词（参考）.txt",
+        type: "text",
+        text: "你是一个 RAG 知识库助手。回答前必须调用知识库，优先使用命中片段，不得编造来源。每个关键结论都要标注引用。如果用户问题超出知识库范围，需要说明资料不足。"
+      },
+      {
+        name: "RAG参考设计.PNG 视觉说明",
+        type: "image-note",
+        text: "图片知识：RAG 流程图包含用户问题、检索器、知识库、生成器、引用输出。图中表达的是用户问题先进入检索器，检索器从文本和图片知识库召回资料，再由生成器组织答案并输出引用。"
+      }
+    ];
+
+    const stopWords = new Set("的 了 和 是 在 为 与 及 或 一个 一种 进行 可以 需要 通过 用户 智能体".split(" "));
+
+    function tokenize(text) {
+      const lower = (text || "").toLowerCase();
+      const latin = lower.match(/[a-z0-9_]+/g) || [];
+      const chinese = lower.match(/[\u4e00-\u9fa5]/g) || [];
+      const bigrams = [];
+      for (let i = 0; i < chinese.length - 1; i++) bigrams.push(chinese[i] + chinese[i + 1]);
+      return [...latin, ...chinese, ...bigrams].filter(t => t && !stopWords.has(t));
+    }
+
+    function chunkText(text, size = 240, overlap = 40) {
+      const clean = (text || "").replace(/\s+/g, " ").trim();
+      if (!clean) return [];
+      const chunks = [];
+      for (let i = 0; i < clean.length; i += size - overlap) {
+        chunks.push(clean.slice(i, i + size));
+      }
+      return chunks;
+    }
+
+    function addDoc(doc) {
+      const id = state.docs.length + 1;
+      state.docs.push({ ...doc, id });
+    }
+
+    async function readTextFiles(files) {
+      for (const file of files) {
+        const text = await file.text();
+        addDoc({ name: file.name, type: "text", text });
+      }
+    }
+
+    function addImageFiles(files, notes) {
+      for (const file of files) {
+        const url = URL.createObjectURL(file);
+        state.images.push({ name: file.name, url });
+        addDoc({
+          name: file.name,
+          type: "image-note",
+          text: `图片文件：${file.name}。视觉/OCR说明：${notes || "未填写图片说明，仅可按文件名检索。"}`
+        });
+      }
+    }
+
+    function buildChunks() {
+      state.chunks = [];
+      for (const doc of state.docs) {
+        const parts = chunkText(doc.text);
+        parts.forEach((text, index) => {
+          const tokens = tokenize(`${doc.name} ${text}`);
+          state.chunks.push({ docId: doc.id, source: doc.name, type: doc.type, index: index + 1, text, tokens });
+        });
+      }
+    }
+
+    function search(query, topK = 4) {
+      const qTokens = tokenize(query);
+      if (!qTokens.length) return [];
+      return state.chunks.map(chunk => {
+        let score = 0;
+        for (const token of qTokens) {
+          if (chunk.tokens.includes(token)) score += token.length > 1 ? 2 : 1;
+        }
+        return { ...chunk, score };
+      }).filter(item => item.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, topK);
+    }
+
+    function summarizeAnswer(query, hits) {
+      if (!hits.length) {
+        return "知识库中没有检索到明确依据。请先上传更多资料，或把图片里的关键文字填写到“图片 OCR/视觉说明”中。";
+      }
+      const qTokens = new Set(tokenize(query));
+      const lines = hits.map((hit, i) => {
+        const sentences = hit.text.split(/[。！？.!?]/).map(s => s.trim()).filter(Boolean);
+        const picked = sentences.find(s => tokenize(s).some(t => qTokens.has(t))) || sentences[0] || hit.text;
+        return `${picked} <span class="citation">[${i + 1}]</span>`;
+      });
+      return `我已先检索知识库，再基于命中片段回答：<br><br>${lines.join("<br>")}<br><br>综合来看，RAG 的关键是“先找资料，再生成答案”，图片资料可以通过文件名和视觉/OCR说明进入知识库，回答时用引用标明依据。`;
+    }
+
+    function renderState() {
+      document.getElementById("docCount").textContent = state.docs.length;
+      document.getElementById("chunkCount").textContent = state.chunks.length;
+      document.getElementById("imageCount").textContent = state.images.length;
+
+      const sourceList = document.getElementById("sourceList");
+      if (!state.docs.length) {
+        sourceList.className = "empty";
+        sourceList.textContent = "尚未构建知识库。";
+      } else {
+        sourceList.className = "";
+        sourceList.innerHTML = state.docs.map(doc => `<div class="source"><b>[${doc.id}] ${escapeHtml(doc.name)}</b><br><span class="hint">${doc.type}</span></div>`).join("");
+      }
+
+      const preview = document.getElementById("imagePreview");
+      if (!state.images.length) {
+        preview.className = "empty";
+        preview.textContent = "还没有上传图片。上传后会在这里显示预览，并把文件名和图片说明加入检索库。";
+      } else {
+        preview.className = "preview-grid";
+        preview.innerHTML = state.images.map(img => `<div class="preview"><img src="${img.url}" alt="${escapeHtml(img.name)}"><b>${escapeHtml(img.name)}</b></div>`).join("");
+      }
+    }
+
+    function renderHits(hits) {
+      const box = document.getElementById("hits");
+      if (!hits.length) {
+        box.className = "empty";
+        box.textContent = "没有命中片段。";
+        return;
+      }
+      box.className = "";
+      box.innerHTML = hits.map((hit, i) => `
+        <div class="hit">
+          <b>命中 [${i + 1}] ${escapeHtml(hit.source)}</b>
+          <div class="hint">类型：${escapeHtml(hit.type)}；片段：${hit.index}；得分：${hit.score}</div>
+          <p>${escapeHtml(hit.text)}</p>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(text) {
+      return String(text || "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    document.getElementById("loadSample").addEventListener("click", () => {
+      for (const doc of sampleDocs) addDoc(doc);
+      state.images.push({ name: "RAG参考设计.PNG（示例）", url: "" });
+      buildChunks();
+      renderState();
+      document.getElementById("answer").className = "empty";
+      document.getElementById("answer").textContent = "示例资料已加载，可以直接提问。";
+    });
+
+    document.getElementById("buildIndex").addEventListener("click", async () => {
+      const textFiles = document.getElementById("textFiles").files;
+      const imageFiles = document.getElementById("imageFiles").files;
+      const imageNotes = document.getElementById("imageNotes").value.trim();
+      await readTextFiles(textFiles);
+      addImageFiles(imageFiles, imageNotes);
+      if (!state.docs.length) {
+        sampleDocs.forEach(addDoc);
+      }
+      buildChunks();
+      renderState();
+      document.getElementById("answer").className = "message answer";
+      document.getElementById("answer").innerHTML = `知识库构建完成：共 ${state.docs.length} 份资料、${state.chunks.length} 个检索片段。现在可以提问。`;
+    });
+
+    document.getElementById("askAgent").addEventListener("click", () => {
+      if (!state.chunks.length) {
+        document.getElementById("answer").className = "empty";
+        document.getElementById("answer").textContent = "请先点击“构建知识库”或“加载示例资料”。";
+        return;
+      }
+      const question = document.getElementById("question").value.trim();
+      const hits = search(question);
+      renderHits(hits);
+      document.getElementById("answer").className = "message answer";
+      document.getElementById("answer").innerHTML = `<div class="message user"><b>用户：</b>${escapeHtml(question)}</div><br>${summarizeAnswer(question, hits)}`;
+    });
+
+    document.getElementById("clearAll").addEventListener("click", () => {
+      state.docs = [];
+      state.chunks = [];
+      state.images = [];
+      renderState();
+      document.getElementById("hits").className = "empty";
+      document.getElementById("hits").textContent = "暂无检索结果。";
+      document.getElementById("answer").className = "empty";
+      document.getElementById("answer").textContent = "问题回答会显示在这里。";
+    });
+
+    renderState();
+  </script>
+</body>
+</html>
