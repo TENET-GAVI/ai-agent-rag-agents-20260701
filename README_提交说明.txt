@@ -2,9 +2,16 @@ AI智能体技术及其应用2 - 可使用智能体提交说明
 
 这次交付的是两个可以直接打开和操作的本地 RAG 智能体，不是单纯展示网页。
 
+GitHub 仓库：
+https://github.com/TENET-GAVI/ai-agent-rag-agents-20260701
+
+在线主页：
+https://tenet-gavi.github.io/ai-agent-rag-agents-20260701/
+
 1. 图文 RAG 知识库智能体
    文件：rag-knowledge-agent.html
    本地链接：file:///C:/Users/ASUS/Desktop/多agent实践项目/deliverables/rag-knowledge-and-data-viz-agents/rag-knowledge-agent.html
+   在线链接：https://tenet-gavi.github.io/ai-agent-rag-agents-20260701/rag-knowledge-agent.html
    可用功能：
    - 上传 TXT、MD、CSV、JSON、HTML 等文本资料
    - 上传图片资料，并填写图片 OCR/视觉说明
@@ -14,6 +21,7 @@ AI智能体技术及其应用2 - 可使用智能体提交说明
 2. 数据 RAG 可视化智能体
    文件：data-viz-agent.html
    本地链接：file:///C:/Users/ASUS/Desktop/多agent实践项目/deliverables/rag-knowledge-and-data-viz-agents/data-viz-agent.html
+   在线链接：https://tenet-gavi.github.io/ai-agent-rag-agents-20260701/data-viz-agent.html
    可用功能：
    - 上传 CSV，或点击“加载示例 CSV”
    - 自动统计行数、字段数、数字列和缺失值
